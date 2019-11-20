@@ -109,7 +109,7 @@ namely by exposing a sparse graph structure to the solver.
 ### Can I load an URDF?
 
 Yes. But currently it is only partially automatic. The easy part is to
-convert the urdf-file to a g-file using [bin/urdf2rai.py](../blob/master/rai/bin/urdf2rai.py). The
+convert the urdf-file to a g-file using [bin/urdf2rai.py](../blob/master/bin/urdf2rai.py). The
 resulting g-file encodes the full kinematic structure. The part which
 usually requires manual fiddling are the mesh files. First, in the
 g-file, you have to change the path to their try location in the file
@@ -212,12 +212,12 @@ which is identical to the
 previous declaration except that, as the 2nd argument, it receives an
 instance of the abstract Feature class. A Feature implements an
 arbitrary differentiable mapping (the virtual phi method) from any
-tuple of configurations to a vector (see the [Kin/feature.h](../blob/master/rai/Kin/feature.h) header). In
+tuple of configurations to a vector (see the [Kin/feature.h](../blob/master/Kin/feature.h) header). In
 principle the user can implement any instances of this class to define
 own feature spaces in add objectives in these feature spaces to the
 mathematical program. However, the KOMO code includes a large set of
 predefined features, which can be referred to by the feature symbols
-(see [Kin/featureSylbols.h](../blob/master/rai/Kin/featureSylbols.h)). Most of these features are uniquely
+(see [Kin/featureSylbols.h](../blob/master/Kin/featureSylbols.h)). Most of these features are uniquely
 defined by specifying which frames they refer to. Therefore, the
 default is that a feature is specified by a symbol and a set of
 frames. More complicated features have to be first created as a shared
@@ -331,7 +331,7 @@ KOMO. First, we distinguish between step and phase, where steps
 enumerate the series of configurations from 0 to T-1, and phase is a
 floating number from 0 to T/steps-per-phase. The precise mapping
 between these is done by the conv_time2step and conv_step2time methods
-in [Kin/switch.h](../blob/master/rai/Kin/switch.h). The purpose of this distinction is that you can
+in [Kin/switch.h](../blob/master/Kin/switch.h). The purpose of this distinction is that you can
 design a scheme referring only to phase time, but then change your
 choice of time discretization. Ideally, the mathematical program
 should be almost invariant w.r.t. a change of steps-per-phase. This is
