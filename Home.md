@@ -1,5 +1,27 @@
 # rai Documentation
 
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [rai Documentation](#rai-documentation)
+  - [How to learn KOMO (K-Order Motion Optimization)](#how-to-learn-komo-k-order-motion-optimization)
+    - [What is KOMO?](#what-is-komo)
+    - [What are the main steps to define a KOMO problem?](#what-are-the-main-steps-to-define-a-komo-problem)
+    - [Roughly, what does KOMO do with these specs?](#roughly-what-does-komo-do-with-these-specs)
+    - [Can KOMO only optimize paths?](#can-komo-only-optimize-paths)
+    - [Can I load an URDF?](#can-i-load-an-urdf)
+    - [First practical steps](#first-practical-steps)
+      - [Lesson 1: play around with $RAI/test/KOMO/tutorial](#lesson-1-play-around-with-raitestkomotutorial)
+      - [Lesson 2: Learn the addObjective method and the ``Language of Features''](#lesson-2-learn-the-addobjective-method-and-the-language-of-features)
+    - [Features are at the core](#features-are-at-the-core)
+    - [Varying decision variables per time slice: kinematic switches & force contacts](#varying-decision-variables-per-time-slice-kinematic-switches--force-contacts)
+    - [Summary: there are only a few fundamental methods in KOMO, the rest are helpers](#summary-there-are-only-a-few-fundamental-methods-in-komo-the-rest-are-helpers)
+    - [steps, phase, real time, and time optimization](#steps-phase-real-time-and-time-optimization)
+    - [LINKS to more documentation](#links-to-more-documentation)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 
 ## How to learn KOMO (K-Order Motion Optimization)
 
@@ -87,7 +109,7 @@ namely by exposing a sparse graph structure to the solver.
 ### Can I load an URDF?
 
 Yes. But currently it is only partially automatic. The easy part is to
-convert the urdf-file to a g-file using $RAI/bin/urdf2rai.py. The
+convert the urdf-file to a g-file using <../tree/master/rai/bin/urdf2rai.py>. The
 resulting g-file encodes the full kinematic structure. The part which
 usually requires manual fiddling are the mesh files. First, in the
 g-file, you have to change the path to their try location in the file
@@ -173,7 +195,7 @@ The fourth example is a rare case, but we add it here to also explain the last a
 ```
 addObjective({1.}, FS_position, {"endeff"}, OT_eq, {1e1}, {0,0,0}, 1, -2, +3);
 ```
-The last two arguments are a refinement of when exactly the objective is active. In this case, the objective not only holds at phase time 1, but starts being active 2 time discretization steps before phase time 1, and ends being active 3 time discretization steps after phase time one. The use case for this specification is rare, but sometimes we need to be very precise in which time steps objectives hold, esp.\ when imposing constraints that relate to kinematic switches or transitions between different dynamic phases.
+The last two arguments are a refinement of when exactly the objective is active. In this case, the objective not only holds at phase time 1, but starts being active 2 time discretization steps before phase time 1, and ends being active 3 time discretization steps after phase time one. The use case for this specification is rare, but sometimes we need to be very precise in which time steps objectives hold, esp. when imposing constraints that relate to kinematic switches or transitions between different dynamic phases.
 
 ### Features are at the core
 
@@ -190,12 +212,12 @@ which is identical to the
 previous declaration except that, as the 2nd argument, it receives an
 instance of the abstract Feature class. A Feature implements an
 arbitrary differentiable mapping (the virtual phi method) from any
-tuple of configurations to a vector (see the Kin/feature.h header). In
+tuple of configurations to a vector (see the <../tree/master/rai/Kin/feature.h> header). In
 principle the user can implement any instances of this class to define
 own feature spaces in add objectives in these feature spaces to the
 mathematical program. However, the KOMO code includes a large set of
 predefined features, which can be referred to by the feature symbols
-(see Kin/featureSylbols.h). Most of these features are uniquely
+(see <../tree/master/rai/Kin/featureSylbols.h>). Most of these features are uniquely
 defined by specifying which frames they refer to. Therefore, the
 default is that a feature is specified by a symbol and a set of
 frames. More complicated features have to be first created as a shared
@@ -208,11 +230,11 @@ scalar product of two vectors, which can be attached to any two
 frames. These scalar products measure alignment and are typically
 constrained to be equal to 0 or 1. These are examples for geometric
 features. These geometric features come in three versions: (1) the
-position, vector or quaternion directly; (2) the \emph{relative}
+position, vector or quaternion directly; (2) the /relative/
 position of one frame as measured in another frame, the vector
 attached to one frame as measured in another frame, or the quaternion
 orientation of one frame as measured in another; and (3) the
-\emph{difference} in position of one frame and another as measured in
+/difference/ in position of one frame and another as measured in
 world coordinates, the difference of two vectors attached to two
 frames as measured in world coordinates, or the difference of
 quaternions of two frames as measured in world coordinates. Whenever
@@ -220,7 +242,7 @@ quaternions are subtracted of course this is modulo sign flip to
 account for the double coverage of SO(3).
 
 Apart from these typical geometric features there are other features,
-esp.\ those that directly refer to the joint angles. The most
+esp. those that directly refer to the joint angles. The most
 important among those is the FS_qItself feature, which is nothing but
 the $q$-vector itself. So this feature is basically the identity map
 from DOFs to feature. The q-vector is often used as a feature, for
@@ -309,7 +331,7 @@ KOMO. First, we distinguish between step and phase, where steps
 enumerate the series of configurations from 0 to T-1, and phase is a
 floating number from 0 to T/steps-per-phase. The precise mapping
 between these is done by the conv_time2step and conv_step2time methods
-in $RAI/Kin/switch.h. The purpose of this distinction is that you can
+in <../tree/master/rai/Kin/switch.h>. The purpose of this distinction is that you can
 design a scheme referring only to phase time, but then change your
 choice of time discretization. Ideally, the mathematical program
 should be almost invariant w.r.t. a change of steps-per-phase. This is
