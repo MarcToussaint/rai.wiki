@@ -5,7 +5,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [rai Documentation](#rai-documentation)
-  - [How to learn KOMO (K-Order Motion Optimization)](#how-to-learn-komo-k-order-motion-optimization)
+  - [How to learn KOMO (K-Order Markov Optimization)](#how-to-learn-komo-k-order-motion-optimization)
     - [What is KOMO?](#what-is-komo)
     - [What are the main steps to define a KOMO problem?](#what-are-the-main-steps-to-define-a-komo-problem)
     - [Roughly, what does KOMO do with these specs?](#roughly-what-does-komo-do-with-these-specs)
@@ -23,11 +23,11 @@
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 
-## How to learn KOMO (K-Order Motion Optimization)
+## How to learn KOMO (K-Order Markov Optimization)
 
 ### What is KOMO?
 
-KOMO means k-order motion optimization. KOMO is a way to formulate
+KOMO means k-order markov optimization. KOMO is a way to formulate
 path optimization problems. Technically, this means it is a convention
 of how to specify the mathematical program, namely via the KOMO class.
 
