@@ -1,6 +1,6 @@
 # rai Documentation
 
-* [rai Documentation](#rai-documentation)
+   * [rai Documentation](#rai-documentation)
       * [How to code robotics with rai](#how-to-code-robotics-with-rai)
          * [What are core concepts? Configuration, Feature, dofs](#what-are-core-concepts-configuration-feature-dofs)
          * [No dynamics? No velocities? How do you solve for dynamic problems?](#no-dynamics-no-velocities-how-do-you-solve-for-dynamic-problems)
@@ -102,11 +102,11 @@ features, or accelerations of features, or anything derivable from
 these.
 
 
-## How to learn KOMO (K-Order Motion Optimization)
+## How to learn KOMO (K-Order Markov Optimization)
 
 ### What is KOMO?
 
-KOMO means k-order motion optimization. KOMO is a way to formulate
+KOMO means k-order markov optimization. KOMO is a way to formulate
 path optimization problems. Technically, this means it is a convention
 of how to specify the mathematical program, namely via the KOMO class.
 
