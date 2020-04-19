@@ -1,26 +1,105 @@
 # rai Documentation
 
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+* [rai Documentation](#rai-documentation)
+      * [How to code robotics with rai](#how-to-code-robotics-with-rai)
+         * [What are core concepts? Configuration, Feature, dofs](#what-are-core-concepts-configuration-feature-dofs)
+         * [No dynamics? No velocities? How do you solve for dynamic problems?](#no-dynamics-no-velocities-how-do-you-solve-for-dynamic-problems)
+      * [How to learn KOMO (K-Order Motion Optimization)](#how-to-learn-komo-k-order-motion-optimization)
+         * [What is KOMO?](#what-is-komo)
+         * [What are the main steps to define a KOMO problem?](#what-are-the-main-steps-to-define-a-komo-problem)
+         * [Roughly, what does KOMO do with these specs?](#roughly-what-does-komo-do-with-these-specs)
+         * [Can KOMO only optimize paths?](#can-komo-only-optimize-paths)
+         * [Can I load an URDF?](#can-i-load-an-urdf)
+         * [First practical steps](#first-practical-steps)
+            * [Lesson 1: play around with $RAI/test/KOMO/tutorial](#lesson-1-play-around-with-raitestkomotutorial)
+            * [Lesson 2: Learn the addObjective method and the ``Language of Features''](#lesson-2-learn-the-addobjective-method-and-the-language-of-features)
+         * [Features are at the core](#features-are-at-the-core)
+         * [Varying decision variables per time slice: kinematic switches &amp; force contacts](#varying-decision-variables-per-time-slice-kinematic-switches--force-contacts)
+         * [Summary: there are only a few fundamental methods in KOMO, the rest are helpers](#summary-there-are-only-a-few-fundamental-methods-in-komo-the-rest-are-helpers)
+         * [steps, phase, real time, and time optimization](#steps-phase-real-time-and-time-optimization)
+         * [LINKS to more documentation](#links-to-more-documentation)
 
-- [rai Documentation](#rai-documentation)
-  - [How to learn KOMO (K-Order Motion Optimization)](#how-to-learn-komo-k-order-motion-optimization)
-    - [What is KOMO?](#what-is-komo)
-    - [What are the main steps to define a KOMO problem?](#what-are-the-main-steps-to-define-a-komo-problem)
-    - [Roughly, what does KOMO do with these specs?](#roughly-what-does-komo-do-with-these-specs)
-    - [Can KOMO only optimize paths?](#can-komo-only-optimize-paths)
-    - [Can I load an URDF?](#can-i-load-an-urdf)
-    - [First practical steps](#first-practical-steps)
-      - [Lesson 1: play around with $RAI/test/KOMO/tutorial](#lesson-1-play-around-with-raitestkomotutorial)
-      - [Lesson 2: Learn the addObjective method and the ``Language of Features''](#lesson-2-learn-the-addobjective-method-and-the-language-of-features)
-    - [Features are at the core](#features-are-at-the-core)
-    - [Varying decision variables per time slice: kinematic switches & force contacts](#varying-decision-variables-per-time-slice-kinematic-switches--force-contacts)
-    - [Summary: there are only a few fundamental methods in KOMO, the rest are helpers](#summary-there-are-only-a-few-fundamental-methods-in-komo-the-rest-are-helpers)
-    - [steps, phase, real time, and time optimization](#steps-phase-real-time-and-time-optimization)
-    - [LINKS to more documentation](#links-to-more-documentation)
+## How to code robotics with rai
 
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+### What are core concepts? Configuration, Feature, dofs
+
+Just as arrays (vectors, matrices) are the core data structure to code
+numerics, a `Configuration` is the core data structure to code
+robotics. A configuration represents objects in a 3D world and how
+they are kinematically linked. When coding robotics, you create
+configurations, edit them, compute numerical features from them (such
+as the 3D position of an object, or the distance between two shapes),
+and formulate optimization problems over configurations to solve
+control or path finding problems.
+
+A *configuration* is a set of `Frame`s, each of which can have a
+parent frame, can have degrees of freedom (dofs) to parameterize its
+relative pose to the parent, can have a `Shape`, and can have
+`Inertia`. In advanced applications, a Configuration can also maintain
+a list of object interactions and their dofs (e.g., contact forces).
+
+*Features* are the core concept that relate configurations to numerics: Any numerical quantity you might want to compute
+for a configuration is a `Feature`. This could be basic things like
+the position or orientation of an object, or the distance between
+shapes, or nearest points on two shapes. But also more involved things
+like the total engergy in the configuration (if velocities are also
+represented, see below). Often features represent errors or residuals
+of equation systems. For instance,
+you would often define a feature to be the residual between an object
+3D position and a desired 3D position, rather than the absolute object
+position. Or a feature can be the residual of equations for force
+propagation or the residual of closed kinematic loops. In that way it is convenient to formulate optimization
+problems that aim to bring all features to zero (or lower equal to
+zero). Such optimization problems can solve control and path problems
+for you. Features are the interface between a configuration and numerics.
+
+The relative transformations in configurations can have *degrees of
+freedom* (dofs), thereby modelling kinematic joints. The vector of all
+these dofs is also called joint state. A fundamental operation is to
+``set the joint state'' of a configuration, and then computing all
+relative and absolute transformations of all frames, which is called
+forward kinematics. The classical joint state is the main example for
+dofs -- but in general we may want to introduce also other dofs,
+namely dofs that represent the force interaction between objects, or
+variables that indicate the time interval between two consecutive
+configurations. The reason is that these dofs can then become the
+decision variables in a mathematical program that solves for these
+quantities. Therefore, the general view is that whatever we might want
+to have as decision variable in a mathematical program should be dofs
+in configurations.
+
+### No dynamics? No velocities? How do you solve for dynamic problems?
+
+In ealier versions of the code velocities where explicitly represented
+in configurations, and all transformations were also dynamic
+(representing also linear and angular velocities). However, influenced
+by experience KOMO, I removed these representations of dynamics and
+now instead represent everything by thinking in terms of ``k-order''.
+
+Quite trivially, instead of velocities, one typically represents two
+consecutive representations. Then all velocities are implicit by the
+finite difference between these two configurations. In particular,
+this can be the finite difference of dofs (which represents joint
+velocities), or the finite difference of any feature over the
+configurations (which can represent linear or angular velocities of
+frames, or velocities of shape distances, or velocities of any
+numerical quantity we can compute from frames).
+
+Representing velocites by finite difference of two concecutive
+configurations might seem dull and inefficient. But it is inherently
+consistent with the time discretization always need to numerically
+solve dynamic problems, avoids redundancies in path optimization
+settings, and generalizes directly to higher-order systems, where we
+might optimize for jerk. To be concrete, setting up operational space
+control as optimization problem over configurations, you would
+instantiate 3 configurations: One for the current time $t$, one for
+the past time step $t-\tau$, and one for the next time step
+$t+\tau$. The first two configurations are fixed and represent the
+current dynamic state (via finite difference between $t$ and
+$t-\tau$). The thrid configuration $t+\tau$ is subject to optimization
+and you can impose any objectives on any features, or velocities of
+features, or accelerations of features, or anything derivable from
+these.
 
 
 ## How to learn KOMO (K-Order Motion Optimization)
